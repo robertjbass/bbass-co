@@ -17,6 +17,7 @@ const nextConfig = {
     '/blog/*': ['./content/blog/**/*'],
     '/sitemap.xml': ['./content/blog/**/*'],
     '/api/blog/*': ['./content/blog/**/*'],
+    '/api/mcp': ['./content/blog/**/*'],
   },
   images: {
     unoptimized: process.env.NODE_ENV !== 'production',

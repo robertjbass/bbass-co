@@ -2,7 +2,7 @@ diff --git a/dist/build/index.js b/dist/build/index.js
 index 909ea6752b13f9d69a0d0628153949dab7f1d405..1b52322a1b83665f206811f44ae367067472739b 100644
 --- a/dist/build/index.js
 +++ b/dist/build/index.js
-@@ -947,6 +947,10 @@ async function build(dir, analyze = false, reactProductionProfiling = false, deb
+@@ -997,6 +997,10 @@ async function build(dir, analyze = false, reactProductionProfiling = false, deb
                      buildTraceContext = rest.buildTraceContext;
                      const durationString = (0, _durationtostring.durationToString)(compilerDuration);
                      _log.event(`Compiled successfully in ${durationString}`);

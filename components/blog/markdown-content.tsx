@@ -2,66 +2,16 @@ import {
   markdownInlineCode,
   markdownTableComponents,
 } from '@/components/blog/markdown-table'
-import { isValidElement } from 'react'
+import {
+  extractTextContent,
+  MarkdownCodeBlock,
+  readCodeFence,
+} from '@/components/blog/markdown-code-block'
 import { MarkdownAsync } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { codeToHtml } from 'shiki'
-import { CodeCopyButton } from '@/components/blog/code-copy-button'
+import { highlightMarkdownCode } from '@/components/blog/highlight-markdown-code'
 import type { Components } from 'react-markdown'
 import { blogLinkAttrs } from '@/lib/blog/link-policy'
-
-const THEMES = {
-  light: 'github-light',
-  dark: 'night-owl',
-} as const
-
-async function ShikiCodeBlock({
-  code,
-  language,
-}: {
-  code: string
-  language: string
-}) {
-  let html: string
-  try {
-    html = await codeToHtml(code, {
-      lang: language,
-      themes: THEMES,
-      defaultColor: false,
-    })
-  } catch {
-    html = `<pre><code>${code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code></pre>`
-  }
-
-  return (
-    <div className="site-terminal not-prose my-8 overflow-hidden rounded-lg border border-border text-sm dark:border-white/10 dark:bg-neutral-900/95 [&_pre]:rounded-t-none [&_pre]:p-4">
-      <div className="flex items-center justify-between border-b border-border bg-muted/60 px-4 py-2 text-xs text-muted-foreground dark:border-white/10 dark:bg-white/5">
-        <span>{language}</span>
-        <CodeCopyButton code={code} />
-      </div>
-      <div
-        className="overflow-x-auto"
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
-    </div>
-  )
-}
-
-function extractTextContent(node: unknown): string {
-  if (typeof node === 'string') return node
-  if (Array.isArray(node)) return node.map(extractTextContent).join('')
-  if (
-    node &&
-    typeof node === 'object' &&
-    'props' in node &&
-    typeof (node as { props: { children?: unknown } }).props === 'object'
-  ) {
-    return extractTextContent(
-      (node as { props: { children?: unknown } }).props.children,
-    )
-  }
-  return ''
-}
 
 // GitHub-style heading slug, matching the `#anchor` targets the posts' own
 // "## Contents" tables of contents link to. Without an id on the heading those
@@ -76,15 +26,6 @@ function slugify(text: string): string {
     .replace(/-+/g, '-')
 }
 
-// The language a fenced block declared, or 'text' when it declared none.
-// react-markdown puts the fence's info string on the inner <code> element as
-// `language-<lang>`; a bare ``` fence has no class at all.
-function fenceLanguage(children: unknown): string {
-  const child = Array.isArray(children) ? children[0] : children
-  if (!isValidElement<{ className?: string }>(child)) return 'text'
-  return child.props.className?.match(/language-([^\s]+)/)?.[1] ?? 'text'
-}
-
 const components: Components = {
   // Fenced blocks are handled HERE rather than in `code` below, because the
   // <pre> wrapper is the only reliable signal that a block is a fence at all:
@@ -93,12 +34,10 @@ const components: Components = {
   // them apart. Handling it in `code` meant every bare ``` fence fell through
   // to the inline branch and rendered as wrapped prose instead of a code
   // block. An untagged fence renders as plain `text` instead.
-  pre({ children }) {
+  async pre({ children }) {
+    const fence = readCodeFence(children)
     return (
-      <ShikiCodeBlock
-        code={extractTextContent(children).replace(/\n$/, '')}
-        language={fenceLanguage(children)}
-      />
+      <MarkdownCodeBlock {...fence} html={await highlightMarkdownCode(fence)} />
     )
   },
   // `scroll-mt` keeps the anchored heading clear of the sticky nav on jump.
