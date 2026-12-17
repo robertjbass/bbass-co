@@ -172,14 +172,21 @@ export function getMarkdownPosts(): MarkdownListing[] {
     })
 }
 
-export function getMarkdownPostBySlug(slug: string): MarkdownPost | null {
-  const match = readMarkdownFiles().find((f) => f.frontmatter.slug === slug)
-  if (!match) return null
-
+function markdownPost(
+  match: ReturnType<typeof readMarkdownFiles>[number],
+): MarkdownPost {
   return {
     ...synthesizeBlog(match.frontmatter),
     markdownBody: match.body,
     author: match.frontmatter.author,
     tags: tagsFromFrontmatter(match.frontmatter),
   }
+}
+
+export function getMarkdownPostBySlug(slug: string): MarkdownPost | null {
+  const match = readMarkdownFiles().find((f) => f.frontmatter.slug === slug)
+  return match ? markdownPost(match) : null
+}
+export function readMarkdownPosts() {
+  return readMarkdownFiles().map(markdownPost)
 }
