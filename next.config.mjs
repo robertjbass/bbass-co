@@ -17,6 +17,7 @@ const nextConfig = {
     '/blog/*': ['./content/blog/**/*'],
     '/sitemap.xml': ['./content/blog/**/*'],
     '/api/blog/*': ['./content/blog/**/*'],
+    '/api/mcp': ['./content/blog/**/*'],
   },
   images: {
     unoptimized: process.env.NODE_ENV !== 'production',
@@ -25,6 +26,20 @@ const nextConfig = {
       { hostname: 'lh3.googleusercontent.com' },
       { hostname: 'avatars.githubusercontent.com' },
     ],
+  },
+  async rewrites() {
+    return [
+      ...['', '/api/mcp'].flatMap((suffix) => [
+        {
+          source: `/.well-known/oauth-protected-resource${suffix}`,
+          destination: '/api/mcp/oauth/protected-resource',
+        },
+        {
+          source: `/.well-known/oauth-authorization-server${suffix}`,
+          destination: '/api/mcp/oauth/metadata',
+        },
+      ]),
+    ]
   },
   async headers() {
     return [

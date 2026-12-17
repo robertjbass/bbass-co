@@ -58,6 +58,9 @@ const Blog: CollectionConfig<'blog'> = {
       type: 'textarea',
       maxLength: 300,
       admin: {
+        components: {
+          afterInput: ['@/collections/Blog/components/excerpt-character-count'],
+        },
         description:
           'Short summary for listings and SEO. Keep under 300 characters - aim for 150-160 for optimal search result display.',
       },

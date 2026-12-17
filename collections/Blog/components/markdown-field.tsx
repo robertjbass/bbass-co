@@ -1,12 +1,19 @@
 'use client'
 
-import { useRef, useState } from 'react'
-import { Button, useField, FieldLabel, useListDrawer } from '@payloadcms/ui'
+import { useRef, useState, useMemo } from 'react'
+import {
+  Button,
+  useTheme,
+  useField,
+  FieldLabel,
+  useListDrawer,
+} from '@payloadcms/ui'
 import type { Media } from '@/payload-types'
 import type { TextareaFieldClientComponent } from 'payload'
 import { MarkdownPreview } from '@/components/blog/markdown-preview'
 import dynamic from 'next/dynamic'
 import '@uiw/react-md-editor/markdown-editor.css'
+import './markdown-field.css'
 
 const MDEditor = dynamic(() => import('@uiw/react-md-editor'), {
   ssr: false,
@@ -16,6 +23,8 @@ const MDEditor = dynamic(() => import('@uiw/react-md-editor'), {
 const MarkdownField: TextareaFieldClientComponent = ({ field, path }) => {
   const { value, setValue } = useField<string>({ path })
 
+  const { theme } = useTheme()
+  const words = useMemo(() => value?.match(/\S+/g)?.length ?? 0, [value])
   const editor = useRef<HTMLDivElement>(null)
   const position = useRef(0)
   const [imageError, setImageError] = useState('')
@@ -72,7 +81,6 @@ const MarkdownField: TextareaFieldClientComponent = ({ field, path }) => {
 
   return (
     <div style={{ marginBottom: 24 }}>
-      <style>{`.w-md-editor-text-input, .w-md-editor-text-pre { font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace !important; font-size: 13px !important; }`}</style>
       <FieldLabel label={field.label} path={path} required={field.required} />
       <div
         style={{
@@ -101,13 +109,33 @@ const MarkdownField: TextareaFieldClientComponent = ({ field, path }) => {
             user-submitted links.
           </p>
         </details>
+        <span
+          style={{
+            marginInlineStart: 'auto',
+            color: 'var(--theme-elevation-600)',
+            fontSize: 13,
+            fontVariantNumeric: 'tabular-nums',
+          }}
+        >
+          {words.toLocaleString()} {words === 1 ? 'word' : 'words'} ·{' '}
+          {Math.ceil(words / 238)} min read
+        </span>
       </div>
       <MediaDrawer allowCreate onSelect={({ doc }) => void insertImage(doc)} />
       {imageError && <p role="alert">{imageError}</p>}
-      <div ref={editor} style={{ marginTop: 8 }}>
+      <div
+        className="blog-markdown-editor"
+        data-color-mode={theme}
+        ref={editor}
+        style={{ marginTop: 8 }}
+      >
         <MDEditor
           value={value || ''}
           onChange={(val) => setValue(val ?? '')}
+          textareaProps={{
+            'aria-label': 'Markdown body',
+            placeholder: 'Start writing in Markdown…',
+          }}
           height={500}
           components={{
             preview: (source) => <MarkdownPreview source={source} />,

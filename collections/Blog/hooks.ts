@@ -61,6 +61,7 @@ export const prepareBlogPost: CollectionBeforeChangeHook<Blog> = ({
   data,
   originalDoc,
   operation,
+  context,
 }) => {
   if (operation === 'create' || data.published === null) {
     data.published = data.published === true
@@ -71,9 +72,10 @@ export const prepareBlogPost: CollectionBeforeChangeHook<Blog> = ({
     originalDoc?.publishedAt &&
     Date.parse(originalDoc.publishedAt) <= Date.now()
   if (
-    previouslyPublic &&
-    (post.published === false ||
-      (post.publishedAt && Date.parse(post.publishedAt) > Date.now()))
+    context.withdrawBlogSlug === true ||
+    (previouslyPublic &&
+      (post.published === false ||
+        (post.publishedAt && Date.parse(post.publishedAt) > Date.now())))
   ) {
     data.suppressFileFallback = true
   }

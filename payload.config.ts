@@ -1,3 +1,4 @@
+import McpToken from '@/collections/McpToken'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { buildConfig } from 'payload'
@@ -58,7 +59,7 @@ export default buildConfig({
       ],
     },
   },
-  collections: [User, Media, Blog, Tag],
+  collections: [User, Media, Blog, Tag, McpToken],
   plugins: [
     vercelBlobStorage({
       collections: {
