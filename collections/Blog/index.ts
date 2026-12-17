@@ -1,4 +1,4 @@
-import { admins } from '@/collections/User/hooks'
+import { admins, adminsOnly } from '@/collections/User/hooks'
 import {
   publishedOrAdmins,
   prepareBlogPost,
@@ -80,6 +80,17 @@ const Blog: CollectionConfig<'blog'> = {
       name: 'markdownBody',
       label: 'Markdown body',
       type: 'textarea',
+      admin: {
+        components: {
+          Field: '@/collections/Blog/components/markdown-field.tsx',
+        },
+      },
+    },
+    {
+      name: 'brainstormin',
+      label: 'Brainstormin (private)',
+      type: 'textarea',
+      access: { read: adminsOnly, create: adminsOnly, update: adminsOnly },
       admin: {
         components: {
           Field: '@/collections/Blog/components/markdown-field.tsx',

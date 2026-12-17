@@ -52,7 +52,10 @@ assert.equal(
 )
 console.log((await rpc('tools/list', {})).tools.map((t) => t.name))
 await call('import_blog_markdown', { dryRun: true })
+const marker = 'private-planning-' + slug
+const brainstormin = '## Outline\n\n- ' + marker
 const { id } = await call('create_blog_draft', {
+  brainstormin,
   slug,
   title: 'An example',
   postTags: [{ name: 'Example', slug: 'example' }],
@@ -75,6 +78,7 @@ await call('edit_blog_post', {
 const post = await call('get_blog_post', { id })
 assert.equal(post.markdownBody, markdownBody)
 assert.equal(post.slug, slug)
+assert.equal(post.brainstormin, brainstormin)
 assert.equal(post.seo.metaTitle, 'Custom title')
 assert.equal(post.postTags[0].slug, 'example')
 const check = async (status) => {
@@ -83,6 +87,7 @@ const check = async (status) => {
   assert.equal(res.status, status)
   if (status === 200) {
     const html = await res.text()
+    assert(!html.includes(marker))
     const anchor = (url) =>
       html.match(new RegExp('<a [^>]*href="' + url + '"[^>]*>'))?.[0]
     assert(anchor('https://paid.example.org')?.includes('sponsored'))
@@ -104,6 +109,38 @@ await call('set_blog_publication', {
 await check(404)
 await publish(true)
 await check(200)
+assert.equal((await call('get_blog_post', { id })).brainstormin, brainstormin)
+const expanded = brainstormin + '\n\nA possible opening paragraph.'
+await call('edit_blog_post', { id, changes: { brainstormin: expanded } })
+const planned = await call('get_blog_post', { id })
+assert.equal(planned.brainstormin, expanded)
+assert.equal(planned.markdownBody, markdownBody)
+assert(
+  !JSON.stringify(await call('list_blog_posts', { query: slug })).includes(
+    marker,
+  ),
+)
+await check(200)
+for (const path of [
+  '/api/blog/' + id,
+  '/api/blog?where[id][equals]=' +
+    id +
+    '&select[brainstormin]=true&select[title]=true',
+  '/blog',
+  '/blog/rss.xml',
+  '/sitemap.xml',
+]) {
+  const res = await fetch(origin + path)
+  assert.equal(res.status, 200, path)
+  const body = await res.text()
+  assert(!body.includes(marker), path)
+  if (path.startsWith('/api/')) {
+    assert(!body.includes('"brainstormin"'), path)
+    assert(body.includes('An example'), path)
+  }
+}
+await call('edit_blog_post', { id, changes: { brainstormin: null } })
+assert.equal((await call('get_blog_post', { id })).brainstormin, null)
 await call('edit_blog_post', { id, changes: { title: 'Revised' } })
 await check(200)
 await publish(false)

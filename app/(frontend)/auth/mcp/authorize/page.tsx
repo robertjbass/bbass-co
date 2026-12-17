@@ -41,8 +41,8 @@ export default async function Authorize({
           <strong>
             <bdi>{request.client.name}</bdi>
           </strong>{' '}
-          wants to read drafts, create and edit posts, and publish or withdraw
-          articles.
+          wants to read and edit posts, drafts and private brainstorming notes,
+          and to create, publish or withdraw posts.
         </p>
         <p className="break-all text-sm">
           Only approve if you trust the app. Access will be sent to{' '}

@@ -52,7 +52,21 @@ The endpoint supports dynamic client registration, authorization codes with S256
 | `admin_set_blog_publication` | `{"id":42,"published":true}` |
 | `admin_import_blog_markdown` | `{"dryRun":true,"limit":25,"offset":0}` |
 
-Use the returned ID. Edits to published articles go live immediately. A supplied `markdownBody` replaces the whole article. Schedule with a future ISO timestamp in `publishedAt`, or withdraw with `published: false`. Public pages refresh through ISR, so scheduled changes can lag until the next revalidation.
+### Private planning
+
+Use **Brainstormin (private)** in Payload for Markdown outlines, discussion and draft passages. Only admins and their authorized MCP clients can read or edit these notes. Publishing never copies them into the article. Media uploads are public.
+
+Start with `admin_create_blog_draft` using a title, slug and optional `brainstormin`. During a planning session, read `admin_get_blog_post` first and keep the existing notes you want to retain. For example, call `admin_edit_blog_post` with the following input.
+
+```json
+{"id":42,"changes":{"brainstormin":"## Outline\n\n- Opening question\n- Example\n\n## Candidate opening\n\nWhat changed?"}}
+```
+
+Omitting the field preserves it. Set it to `null` to clear the current notes. Move approved text into `markdownBody` separately.
+
+### Publishing and imports
+
+Use the returned ID. Changes to public fields on published articles go live immediately. A supplied `markdownBody` replaces the whole article. Schedule with a future ISO timestamp in `publishedAt`, or withdraw with `published: false`. Public pages refresh through ISR, so scheduled changes can lag until the next revalidation.
 
 The importer reads deployed `content/blog/*.md` files with YAML frontmatter (title, slug, optional type, excerpt, tags, SEO and publication fields). It skips existing slugs. Check a dry run, then omit `dryRun` to import drafts. Use `publish: true` to publish dated files unless marked `published: false`. Continue with `offset` set to `nextOffset` until null. Use `verify: true` to compare bodies.
 
