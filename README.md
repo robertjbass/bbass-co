@@ -14,6 +14,8 @@ Personal site + blog for Bob Bass, built on Next.js 16 + Payload CMS.
 
 Open **Blog Posts → Create New** in `/admin`. Write the article in **Markdown body** and use the editor’s preview or media picker as you work. The title supplies the page’s H1. Start body sections at `##`. Tables, task lists, footnotes, and fenced code blocks are supported.
 
+Use the toolbar to switch between writing, split view and preview, or expand to full screen. The editor shows a word count and estimated reading time. The excerpt counter tracks the 300-character limit. Preview supports syntax highlighting and a copy button for fenced code.
+
 Save with **Published** unchecked to keep a draft. Check it and save to publish immediately, or enter a future **Published At** date to schedule publication. Posts use the public byline, excerpt, and SEO overrides for their article metadata. Public pages, RSS, and the sitemap revalidate on edits and use a 60-second ISR interval for scheduled changes.
 
 Internal links stay in the same tab. External links open in a new tab and default to `nofollow`. Use a Markdown link title to set its relationship.
