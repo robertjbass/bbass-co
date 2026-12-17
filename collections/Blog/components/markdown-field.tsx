@@ -21,6 +21,7 @@ const MDEditor = dynamic(() => import('@uiw/react-md-editor'), {
 })
 
 const MarkdownField: TextareaFieldClientComponent = ({ field, path }) => {
+  const planning = field.name === 'brainstormin'
   const { value, setValue } = useField<string>({ path })
 
   const { theme } = useTheme()
@@ -91,24 +92,33 @@ const MarkdownField: TextareaFieldClientComponent = ({ field, path }) => {
           marginBlock: '0.5rem',
         }}
       >
-        <Button
-          type="button"
-          buttonStyle="secondary"
-          size="small"
-          margin={false}
-          onClick={chooseImage}
-        >
-          Insert image from Media
-        </Button>
-        <details>
-          <summary style={{ cursor: 'pointer' }}>Link formatting</summary>
-          <p>
-            External links default to nofollow. Use{' '}
-            <code>{'[label](https://example.com "follow")'}</code> for an
-            editorial follow link, "sponsored" for paid placements, or "ugc" for
-            user-submitted links.
-          </p>
-        </details>
+        {planning ? (
+          <span>
+            Only admins and authorized MCP clients can read these notes.
+            Publishing leaves them private.
+          </span>
+        ) : (
+          <>
+            <Button
+              type="button"
+              buttonStyle="secondary"
+              size="small"
+              margin={false}
+              onClick={chooseImage}
+            >
+              Insert image from Media
+            </Button>
+            <details>
+              <summary style={{ cursor: 'pointer' }}>Link formatting</summary>
+              <p>
+                External links default to nofollow. Use{' '}
+                <code>{'[label](https://example.com "follow")'}</code> for an
+                editorial follow link, "sponsored" for paid placements, or "ugc"
+                for user-submitted links.
+              </p>
+            </details>
+          </>
+        )}
         <span
           style={{
             marginInlineStart: 'auto',
@@ -121,7 +131,12 @@ const MarkdownField: TextareaFieldClientComponent = ({ field, path }) => {
           {Math.ceil(words / 238)} min read
         </span>
       </div>
-      <MediaDrawer allowCreate onSelect={({ doc }) => void insertImage(doc)} />
+      {!planning && (
+        <MediaDrawer
+          allowCreate
+          onSelect={({ doc }) => void insertImage(doc)}
+        />
+      )}
       {imageError && <p role="alert">{imageError}</p>}
       <div
         className="blog-markdown-editor"
@@ -133,12 +148,18 @@ const MarkdownField: TextareaFieldClientComponent = ({ field, path }) => {
           value={value || ''}
           onChange={(val) => setValue(val ?? '')}
           textareaProps={{
-            'aria-label': 'Markdown body',
-            placeholder: 'Start writing in Markdown…',
+            'aria-label': planning
+              ? 'Private brainstorming notes'
+              : 'Markdown body',
+            placeholder: planning
+              ? 'Sketch an outline, ask questions, or try out a paragraph…'
+              : 'Start writing in Markdown…',
           }}
-          height={500}
+          height={planning ? 300 : 500}
           components={{
-            preview: (source) => <MarkdownPreview source={source} />,
+            preview: (source) => (
+              <MarkdownPreview source={source} planning={planning} />
+            ),
           }}
           preview="edit"
         />

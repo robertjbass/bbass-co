@@ -212,6 +212,7 @@ export interface Blog {
   excerpt?: string | null;
   type: 'deep-dive' | 'product-review' | 'news' | 'guide' | 'research' | 'other';
   markdownBody?: string | null;
+  brainstormin?: string | null;
   author?: string | null;
   postTags?:
     | {
@@ -434,6 +435,7 @@ export interface BlogSelect<T extends boolean = true> {
   excerpt?: T;
   type?: T;
   markdownBody?: T;
+  brainstormin?: T;
   author?: T;
   postTags?:
     | T

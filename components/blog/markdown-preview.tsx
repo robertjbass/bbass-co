@@ -41,12 +41,22 @@ const PreviewFence: NonNullable<Components['pre']> = function PreviewFence({
   return <MarkdownCodeBlock code={code} language={language} html={html} />
 }
 
-export function MarkdownPreview({ source }: { source: string }) {
+export function MarkdownPreview({
+  source,
+  planning = false,
+}: {
+  source: string
+  planning?: boolean
+}) {
   return (
     <Markdown
       remarkPlugins={[remarkGfm]}
       components={{
         ...markdownTableComponents,
+        // Keep private draft image URLs out of third-party request logs.
+        ...(planning && {
+          img: ({ alt }: { alt?: string }) => <span>[{alt || 'Image'}]</span>,
+        }),
         code: markdownInlineCode,
         pre: PreviewFence,
         a: ({ href, title, children }) => (
