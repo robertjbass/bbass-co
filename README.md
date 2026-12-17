@@ -28,19 +28,18 @@ The Layerbase affiliate redirector stays nofollow. **Import from Markdown** copi
 
 ## Blog MCP
 
-The Streamable HTTP endpoint is `https://bbass.co/api/mcp`. It is disabled until both server variables are set for that deployment.
+Connect an OAuth-capable MCP client to `https://bbass.co/api/mcp`. For Codex, use the following commands after deployment.
 
-1. Set `BLOG_MCP_ADMIN_ID` to an existing Payload administrator's numeric ID. The server rechecks the account on each request and enforces collection permissions.
-2. Generate a unique secret per site and environment with `openssl rand -hex 32`. Store it as `BLOG_MCP_TOKEN` on the server and in a private environment variable on the client. Redeploy after configuration. Rotate the token to revoke access.
-3. Configure a bearer-capable MCP client. For Codex, put this in the local user configuration and export `BBASS_BLOG_TOKEN` in the client's environment.
-
-```toml
-[mcp_servers.bbass_blog]
-url = "https://bbass.co/api/mcp"
-bearer_token_env_var = "BBASS_BLOG_TOKEN"
+```sh
+codex mcp add bbass_blog --url https://bbass.co/api/mcp
+codex mcp login bbass_blog
 ```
 
-The credential grants blog publishing privileges. Keep it out of source control, public environment variables, and URLs.
+Sign in with GitHub as a site administrator, check the client name and callback destination, then approve the connection. The client can read drafts and publish changes. Revoke a connection by deleting its row under **Admin → MCP connections** in Payload.
+
+The server uses the existing Auth.js sign-in and Payload account. Set `AUTH_URL` to the canonical site origin for that environment. Keep `PAYLOAD_SECRET` stable and unique per environment. The deployment runs `pnpm run ci` to migrate before building. No shared blog password or configured administrator ID is needed.
+
+The endpoint supports dynamic client registration, authorization codes with S256 PKCE, one-hour access tokens, rotating refresh tokens with a 90-day inactivity limit, and revocation. Each request checks the account's current administrator access.
 
 | Tool | Example arguments |
 | --- | --- |
@@ -55,7 +54,7 @@ Use the returned ID. Edits to published articles go live immediately. A supplied
 
 The importer reads deployed `content/blog/*.md` files with YAML frontmatter (title, slug, optional type, excerpt, tags, SEO and publication fields). It skips existing slugs. Check a dry run, then omit `dryRun` to import drafts. Use `publish: true` to publish dated files unless marked `published: false`. Continue with `offset` set to `nextOffset` until null. Use `verify: true` to compare bodies.
 
-For an end-to-end check, run the local server against a disposable database with a test admin and the same token exported to the shell. Run `BLOG_MCP_DISPOSABLE=yes node scripts/test-blog-mcp.mjs 3000`. This temporarily publishes an article and leaves it unpublished.
+Run `pnpm test:oauth` to check client registration, redirect validation and PKCE. For an end-to-end check, use a disposable database and a local OAuth client. Export its short-lived access token as `TEST_MCP_ACCESS_TOKEN` in the test shell. Run `BLOG_MCP_DISPOSABLE=yes node scripts/test-blog-mcp.mjs 3000`. This temporarily publishes an article and leaves it unpublished.
 
 ## Local development
 

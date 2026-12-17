@@ -5,7 +5,7 @@ assert.equal(process.env.BLOG_MCP_DISPOSABLE, 'yes')
 assert.match(process.argv[2] ?? '', /^\d+$/)
 const origin = 'http://127.0.0.1:' + process.argv[2]
 const endpoint = origin + '/api/mcp'
-const token = process.env.BLOG_MCP_TOKEN
+const token = process.env.TEST_MCP_ACCESS_TOKEN
 assert(token && token.length >= 32)
 const slug = 'example-' + Date.now()
 async function rpc(method, params) {

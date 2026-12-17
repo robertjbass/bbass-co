@@ -13,6 +13,7 @@
     "lint:fix": "cross-env NODE_OPTIONS=--no-deprecation eslint . --fix --cache --cache-location .eslintcache",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "test:oauth": "node --import tsx --test 'tests/oauth/*.test.ts'",
     "test": "node --experimental-strip-types --test 'app/**/*.test.ts' 'lib/**/*.test.ts'",
     "check:types": "tsc --noEmit --pretty",
     "start": "next start",

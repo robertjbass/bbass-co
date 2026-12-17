@@ -71,6 +71,7 @@ export interface Config {
     media: Media;
     blog: Blog;
     tag: Tag;
+    mcp_token: McpToken;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -82,6 +83,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     blog: BlogSelect<false> | BlogSelect<true>;
     tag: TagSelect<false> | TagSelect<true>;
+    mcp_token: McpTokenSelect<false> | McpTokenSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -271,6 +273,29 @@ export interface Tag {
   createdAt: string;
 }
 /**
+ * Delete a connection to revoke its access and refresh tokens immediately.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mcp_token".
+ */
+export interface McpToken {
+  id: number;
+  owner?: (number | null) | User;
+  label: string;
+  expiresAt: string;
+  refreshExpiresAt?: string | null;
+  revokedAt?: string | null;
+  tokenHash: string;
+  oauthClientId: string;
+  oauthRedirectUri: string;
+  oauthCodeHash?: string | null;
+  oauthCodeChallenge?: string | null;
+  oauthCodeExpiresAt?: string | null;
+  refreshTokenHash?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -443,6 +468,26 @@ export interface BlogSelect<T extends boolean = true> {
 export interface TagSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mcp_token_select".
+ */
+export interface McpTokenSelect<T extends boolean = true> {
+  owner?: T;
+  label?: T;
+  expiresAt?: T;
+  refreshExpiresAt?: T;
+  revokedAt?: T;
+  tokenHash?: T;
+  oauthClientId?: T;
+  oauthRedirectUri?: T;
+  oauthCodeHash?: T;
+  oauthCodeChallenge?: T;
+  oauthCodeExpiresAt?: T;
+  refreshTokenHash?: T;
   updatedAt?: T;
   createdAt?: T;
 }

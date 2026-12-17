@@ -27,6 +27,20 @@ const nextConfig = {
       { hostname: 'avatars.githubusercontent.com' },
     ],
   },
+  async rewrites() {
+    return [
+      ...['', '/api/mcp'].flatMap((suffix) => [
+        {
+          source: `/.well-known/oauth-protected-resource${suffix}`,
+          destination: '/api/mcp/oauth/protected-resource',
+        },
+        {
+          source: `/.well-known/oauth-authorization-server${suffix}`,
+          destination: '/api/mcp/oauth/metadata',
+        },
+      ]),
+    ]
+  },
   async headers() {
     return [
       {
