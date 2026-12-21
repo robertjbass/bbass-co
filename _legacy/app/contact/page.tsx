@@ -25,8 +25,8 @@ const contactLinks = [
   {
     icon: AiOutlineLinkedin,
     label: 'LinkedIn',
-    href: 'https://linkedin.com/in/bbass9490',
-    display: 'bbass9490',
+    href: 'https://linkedin.com/in/robertjbass',
+    display: 'robertjbass',
   },
   {
     icon: AiOutlineTwitter,

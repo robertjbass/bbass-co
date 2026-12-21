@@ -175,7 +175,7 @@ pnpm build
 
 - **Website**: [bbass.co](https://bbass.co)
 - **GitHub**: [@robertjbass](https://github.com/robertjbass)
-- **LinkedIn**: [bbass9490](https://linkedin.com/in/bbass9490)
+- **LinkedIn**: [robertjbass](https://linkedin.com/in/robertjbass)
 - **Twitter**: [@bobdotjs](https://twitter.com/bobdotjs)
 - **Email**: [bob@bbass.co](mailto:bob@bbass.co)
 
