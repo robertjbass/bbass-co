@@ -11,7 +11,7 @@ export const contactInfo = {
 export const socialLinks = {
   website: 'https://bbass.co',
   github: 'https://github.com/robertjbass',
-  linkedin: 'https://linkedin.com/in/bbass9490',
+  linkedin: 'https://linkedin.com/in/robertjbass',
   twitter: 'https://x.com/bobdotjs',
   youtube: 'https://youtube.com/@bobDotJS',
   discord: 'https://ourpassion.dev',
